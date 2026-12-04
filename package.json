@@ -34,7 +34,8 @@
     "openapi:generate": "npm run build && node dist/scripts/generate-openapi.js",
     "openapi:check": "npm run build && node dist/scripts/check-openapi.js",
     "prepare": "husky",
-    "lint:fix": "oxlint --fix --type-aware src/ test/"
+    "lint:fix": "oxlint --fix --type-aware src/ test/",
+    "release": "commit-and-tag-version"
   },
   "dependencies": {
     "@nestjs/axios": "^12.0.2",
@@ -74,6 +75,8 @@
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@nestjs/cli": "^12.0.0",
     "@nestjs/mau": "^0.2.6",
     "@nestjs/schematics": "^12.0.0",
@@ -85,6 +88,7 @@
     "@types/passport-jwt": "^4.0.2",
     "@types/supertest": "^7.0.0",
     "@vitest/coverage-v8": "^4.1.2",
+    "commit-and-tag-version": "^13.5.0",
     "husky": "^9.1.7",
     "openapi-types": "^12.1.3",
     "oxlint": "^1.58.0",
