@@ -17,6 +17,6 @@ async function bootstrap() {
 }
 
 bootstrap().catch((error: unknown) => {
-    console.error('Integration check failed');
+    console.error('Integration check failed', error);
     process.exitCode = 1;
 });

@@ -8,10 +8,6 @@ import {AlertsEnergyErrorCode, AlertsEnergyException} from "../exceptions/alerts
 import {z} from "zod";
 import { setTimeout } from 'node:timers/promises';
 
-interface ICheckResponse {
-    status: string;
-}
-
 @Injectable()
 export class AlertsEnergyService {
     private readonly logger = new Logger(AlertsEnergyService.name);

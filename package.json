@@ -32,7 +32,9 @@
     "test:notifications": "npm run build && node dist/scripts/test-notifications.js",
     "check:app": "npm run build && node dist/scripts/check-app.js",
     "openapi:generate": "npm run build && node dist/scripts/generate-openapi.js",
-    "openapi:check": "npm run build && node dist/scripts/check-openapi.js"
+    "openapi:check": "npm run build && node dist/scripts/check-openapi.js",
+    "prepare": "husky",
+    "lint:fix": "oxlint --fix --type-aware src/ test/"
   },
   "dependencies": {
     "@nestjs/axios": "^12.0.2",
@@ -83,6 +85,7 @@
     "@types/passport-jwt": "^4.0.2",
     "@types/supertest": "^7.0.0",
     "@vitest/coverage-v8": "^4.1.2",
+    "husky": "^9.1.7",
     "openapi-types": "^12.1.3",
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^7.0.2001",

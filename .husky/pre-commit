@@ -1,0 +1,4 @@
+npm run lint:fix
+git add -u -- src test
+npm test
+npm run openapi:check
