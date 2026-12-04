@@ -47,7 +47,7 @@ jobs:
       ALERTS_ENERGY_KATOTTG: UA51000000000030770
       ALERTS_ENERGY_INITIATOR: odeska_oblast_oblenergo
       GOOGLE_CLIENT_ID: ci-google-client
-      JWT_ACCESS_SECRET: ci-jwt-access-secret
+      JWT_ACCESS_SECRET: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 
     steps:
       - uses: actions/checkout@v4
