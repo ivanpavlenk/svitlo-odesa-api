@@ -7,12 +7,10 @@ import { openApiFile } from './openapi-file.js';
 
 async function bootstrap() {
     const file = openApiFile();
-    const saved = JSON.parse(readFileSync(file, 'utf8')) as Record<
-        string,
-        unknown
-    >;
 
-    await SwaggerParser.validate(structuredClone(saved));
+    await SwaggerParser.validate(file);
+
+    const saved = JSON.parse(readFileSync(file, 'utf8')) as unknown;
 
     const { app } = await createApplication({ shutdownHooks: false });
     const fresh = createOpenApiDocument(app);
