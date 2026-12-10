@@ -6,12 +6,6 @@ import {
 } from '@nestjs/locks';
 import { DataSource } from 'typeorm';
 
-import { LockEntity } from './lock.entity.js';
-
-const EXPIRES_IN = "clock_timestamp() + :ttl * interval '1 millisecond'";
-const HELD_BY =
-    'key = :key AND owner = :owner AND expires_at > clock_timestamp()';
-
 @Injectable()
 export class TypeOrmLockStore implements LockStore {
     constructor(
@@ -45,24 +39,30 @@ export class TypeOrmLockStore implements LockStore {
     }
 
     async renew(key: string, owner: string, ttl: number): Promise<boolean> {
-        const { affected } = await this.dataSource
-            .createQueryBuilder()
-            .update(LockEntity)
-            .set({ expiresAt: () => EXPIRES_IN })
-            .where(HELD_BY, { key, owner, ttl })
-            .execute();
+        const rows: unknown[] = await this.dataSource.query(
+            `UPDATE locks
+             SET expires_at = clock_timestamp() + $3 * interval '1 millisecond'
+             WHERE key = $1
+               AND owner = $2
+               AND expires_at > clock_timestamp()
+             RETURNING key`,
+            [key, owner, ttl],
+        );
 
-        return affected === 1;
+        return rows.length === 1;
     }
 
     async release(key: string, owner: string): Promise<boolean> {
-        const { affected } = await this.dataSource
-            .createQueryBuilder()
-            .update(LockEntity)
-            .set({ owner: null })
-            .where(HELD_BY, { key, owner })
-            .execute();
+        const rows: unknown[] = await this.dataSource.query(
+            `UPDATE locks
+             SET owner = NULL
+             WHERE key = $1
+               AND owner = $2
+               AND expires_at > clock_timestamp()
+             RETURNING key`,
+            [key, owner],
+        );
 
-        return affected === 1;
+        return rows.length === 1;
     }
 }

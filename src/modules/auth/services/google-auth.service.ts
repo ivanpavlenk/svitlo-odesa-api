@@ -18,6 +18,10 @@ export class GoogleAuthService {
         this.client = new OAuth2Client(config.clientId);
     }
 
+    getClientId(): string {
+        return this.config.clientId;
+    }
+
     async verifyToken(idToken: string) {
         const ticket = await this.client.verifyIdToken({
             idToken,

@@ -1,0 +1,61 @@
+name: contract
+
+on:
+  pull_request:
+
+jobs:
+  breaking:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@ivanpavlenk'
+
+      - name: Download the production contract
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PRODUCTION_CONTRACT_VERSION: ${{ vars.PRODUCTION_CONTRACT_VERSION }}
+        run: node scripts/fetch-released-openapi.mjs
+
+      - name: Install oasdiff
+        run: curl -sSfL https://github.com/oasdiff/oasdiff/releases/download/v1.36.0/oasdiff_1.36.0_linux_amd64.tar.gz | tar -xz -C /usr/local/bin oasdiff
+
+      - name: Breaking changes against the released spec
+        run: oasdiff breaking --fail-on ERR released-openapi.json openapi/openapi.json
+
+  frontend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Current frontend
+        uses: actions/checkout@v4
+        with:
+          repository: ivanpavlenk/sviltlo-ui
+          ref: main
+          path: frontend
+          token: ${{ secrets.FRONTEND_CHECKOUT_TOKEN || github.token }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Generate, typecheck, and test the current frontend
+        working-directory: frontend
+        env:
+          API_CONTRACT_PATH: ${{ github.workspace }}/openapi/openapi.json
+        run: |
+          npm ci
+          npm run api:generate
+          npm run typecheck
+          npm test

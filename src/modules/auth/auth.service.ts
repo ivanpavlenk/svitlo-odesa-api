@@ -29,6 +29,10 @@ export class AuthService {
         return this.jwtService.signAsync(payload);
     }
 
+    getGoogleClientId(): string {
+        return this.googleAuthService.getClientId();
+    }
+
     async loginWithGoogle(idToken: string): Promise<AuthTokens> {
         const profile = await this.googleAuthService.verifyToken(idToken);
 

@@ -19,6 +19,17 @@ import {mapScheduleToResponse} from "./mappers/schedule.mapper.js";
 import {ScheduleResponseDto} from "./dto/schedule-response.dto.js";
 import { resolveScheduleRange } from './utils/schedule-range.js';
 
+const scheduleErrorSchema = {
+    type: 'object',
+    required: ['message'],
+    properties: {
+        statusCode: { type: 'number', example: 400 },
+        message: { type: 'string' },
+        error: { type: 'string', example: 'Bad Request' },
+        errors: { type: 'array', items: { type: 'object' } },
+    },
+};
+
 @ApiTags('Schedules')
 @Controller('schedules')
 export class SchedulesController {
@@ -28,6 +39,7 @@ export class SchedulesController {
 
     @Get()
     @ApiOperation({
+        operationId: 'getSchedules',
         summary: 'List stored outage schedules',
         description:
             'Returns schedules inside a date window. The default window is today through the next six days in Europe/Kyiv. from and to can move that window, up to 31 days.',
@@ -54,6 +66,7 @@ export class SchedulesController {
     @ApiBadRequestResponse({
         description:
             'from or to is not an ISO calendar date, from is after to, or the window is longer than 31 days.',
+        schema: scheduleErrorSchema,
     })
     async findAll(
         @Query(new ZodValidationPipe(scheduleListQuerySchema))
@@ -68,6 +81,7 @@ export class SchedulesController {
 
     @Get(':queue')
     @ApiOperation({
+        operationId: 'getSchedule',
         summary: 'List stored schedules for one queue',
         description:
             'Pass date to read one day, including days outside the default window. Without date, the response is today through the next six days in Europe/Kyiv.',
@@ -100,6 +114,7 @@ export class SchedulesController {
     @ApiBadRequestResponse({
         description:
             'The queue is not 1.1–6.2, or date is not an ISO calendar date (YYYY-MM-DD).',
+        schema: scheduleErrorSchema,
     })
     async findByQueue(
         @Param('queue', QueueValidationPipe) queue: string,

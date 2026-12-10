@@ -69,3 +69,9 @@ jobs:
 
       - name: End-to-end tests
         run: npm run test:e2e
+
+      - name: Contract end-to-end
+        run: npm run test:contract
+
+      - name: OpenAPI matches the application
+        run: npm run openapi:check

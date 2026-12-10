@@ -21,6 +21,8 @@ lerna-debug.log*
 
 /coverage
 /.nyc_output
+/released-openapi.json
+/package/
 
 
 /.idea

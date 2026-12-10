@@ -108,7 +108,7 @@
     "/api/v1/schedules": {
       "get": {
         "description": "Returns schedules inside a date window. The default window is today through the next six days in Europe/Kyiv. from and to can move that window, up to 31 days.",
-        "operationId": "SchedulesController_findAll_v1",
+        "operationId": "getSchedules",
         "parameters": [
           {
             "name": "to",
@@ -148,7 +148,36 @@
             }
           },
           "400": {
-            "description": "from or to is not an ISO calendar date, from is after to, or the window is longer than 31 days."
+            "description": "from or to is not an ISO calendar date, from is after to, or the window is longer than 31 days.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 400
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Bad Request"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "List stored outage schedules",
@@ -160,7 +189,7 @@
     "/api/v1/schedules/{queue}": {
       "get": {
         "description": "Pass date to read one day, including days outside the default window. Without date, the response is today through the next six days in Europe/Kyiv.",
-        "operationId": "SchedulesController_findByQueue_v1",
+        "operationId": "getSchedule",
         "parameters": [
           {
             "name": "queue",
@@ -200,7 +229,36 @@
             }
           },
           "400": {
-            "description": "The queue is not 1.1–6.2, or date is not an ISO calendar date (YYYY-MM-DD)."
+            "description": "The queue is not 1.1–6.2, or date is not an ISO calendar date (YYYY-MM-DD).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 400
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string",
+                      "example": "Bad Request"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "List stored schedules for one queue",
@@ -211,11 +269,23 @@
     },
     "/api/v1/notifications/settings": {
       "get": {
-        "operationId": "NotificationsController_getSettings_v1",
+        "operationId": "getNotificationSettings",
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/SubscriptionSettingsRequestDto"
+                    }
+                  ]
+                }
+              }
+            }
           }
         },
         "security": [
@@ -223,12 +293,13 @@
             "bearer": []
           }
         ],
+        "summary": "",
         "tags": [
           "Notifications"
         ]
       },
       "put": {
-        "operationId": "NotificationsController_saveSettings_v1",
+        "operationId": "saveNotificationSettings",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -250,14 +321,37 @@
             "bearer": []
           }
         ],
+        "summary": "",
         "tags": [
           "Notifications"
         ]
       }
     },
+    "/api/v1/auth/google/client-id": {
+      "get": {
+        "operationId": "getGoogleClientId",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleClientDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Google OAuth client id for the sign-in button",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/api/v1/auth/google": {
       "post": {
-        "operationId": "AuthController_loginWithGoogle_v1",
+        "operationId": "loginWithGoogle",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -298,7 +392,7 @@
     },
     "/api/v1/auth/refresh": {
       "post": {
-        "operationId": "AuthController_refresh_v1",
+        "operationId": "refreshTokens",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -336,9 +430,19 @@
     },
     "/api/v1/auth/me": {
       "get": {
-        "operationId": "AuthController_getMe_v1",
+        "operationId": "getCurrentUser",
         "parameters": [],
         "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUserDto"
+                }
+              }
+            }
+          },
           "401": {
             "description": ""
           }
@@ -356,7 +460,7 @@
     },
     "/api/v1/auth/logout": {
       "post": {
-        "operationId": "AuthController_logout_v1",
+        "operationId": "logout",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -384,7 +488,7 @@
     },
     "/api/v1/devices/register": {
       "post": {
-        "operationId": "DevicesController_register_v1",
+        "operationId": "registerDevice",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -420,7 +524,7 @@
     },
     "/api/v1/devices/deactivate": {
       "post": {
-        "operationId": "DevicesController_deactivate_v1",
+        "operationId": "deactivateDevice",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -676,6 +780,18 @@
           "isActive"
         ]
       },
+      "GoogleClientDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "description": "Google OAuth client id for the sign-in button"
+          }
+        },
+        "required": [
+          "clientId"
+        ]
+      },
       "GoogleLoginRequestDto": {
         "type": "object",
         "properties": {
@@ -712,6 +828,35 @@
         },
         "required": [
           "refreshToken"
+        ]
+      },
+      "CurrentUserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "avatar": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "name",
+          "avatar",
+          "createdAt"
         ]
       },
       "RegisterDeviceRequestDto": {

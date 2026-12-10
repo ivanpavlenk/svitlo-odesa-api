@@ -1,0 +1,11 @@
+{
+  "name": "@ivanpavlenk/svitlo-api-contract",
+  "version": "1.0.0",
+  "description": "OpenAPI contract of the Svitlo API",
+  "license": "UNLICENSED",
+  "files": ["openapi.json"],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  }
+}

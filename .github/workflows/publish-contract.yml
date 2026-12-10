@@ -1,0 +1,83 @@
+name: publish-contract
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: svitlo
+          POSTGRES_PASSWORD: svitlo
+          POSTGRES_DB: svitlo_odesa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U svitlo -d svitlo_odesa"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USERNAME: svitlo
+      DB_PASSWORD: svitlo
+      DB_DATABASE: svitlo_odesa
+      DB_SSL: false
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+      ALERTS_ENERGY_BASE_URL: https://alerts.energy
+      ALERTS_ENERGY_API_KEY: ci-test-key
+      ALERTS_ENERGY_KATOTTG: UA51000000000030770
+      ALERTS_ENERGY_INITIATOR: odeska_oblast_oblenergo
+      GOOGLE_CLIENT_ID: ci-google-client
+      JWT_ACCESS_SECRET: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: '@ivanpavlenk'
+
+      - run: npm ci
+
+      - name: Enable uuid-ossp
+        run: node scripts/ensure-uuid-ossp.mjs
+
+      - run: npm run migration:run
+
+      - name: Write the contract from this backend
+        run: npm run openapi:generate
+
+      - name: Publish the immutable contract version
+        working-directory: packages/svitlo-api-contract
+        run: |
+          node -e "const p=require('./package.json'); console.log('Publishing ' + p.name + '@' + p.version)"
+          npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

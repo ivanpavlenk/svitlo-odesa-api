@@ -39,7 +39,10 @@ export class DevicesController {
 
     @Post('register')
     @HttpCode(HttpStatus.NO_CONTENT)
-    @ApiOperation({ summary: 'Register push notification device' })
+    @ApiOperation({
+        operationId: 'registerDevice',
+        summary: 'Register push notification device',
+    })
     @ApiBody({ type: RegisterDeviceRequestDto })
     @ApiNoContentResponse()
     @ApiUnauthorizedResponse()
@@ -58,7 +61,10 @@ export class DevicesController {
 
     @Post('deactivate')
     @HttpCode(HttpStatus.NO_CONTENT)
-    @ApiOperation({ summary: 'Deactivate push notification device' })
+    @ApiOperation({
+        operationId: 'deactivateDevice',
+        summary: 'Deactivate push notification device',
+    })
     @ApiBody({
         schema: {
             type: 'object',

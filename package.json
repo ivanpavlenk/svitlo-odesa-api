@@ -33,6 +33,7 @@
     "check:app": "npm run build && node dist/scripts/check-app.js",
     "openapi:generate": "npm run build && node dist/scripts/generate-openapi.js",
     "openapi:check": "npm run build && node dist/scripts/check-openapi.js",
+    "test:contract": "vitest run --config ./vitest.config.e2e.ts test/contract.e2e-spec.ts",
     "prepare": "husky",
     "lint:fix": "oxlint --fix --type-aware src/ test/",
     "release": "commit-and-tag-version"
@@ -88,6 +89,8 @@
     "@types/passport-jwt": "^4.0.2",
     "@types/supertest": "^7.0.0",
     "@vitest/coverage-v8": "^4.1.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "commit-and-tag-version": "^13.5.0",
     "husky": "^9.1.7",
     "openapi-types": "^12.1.3",
