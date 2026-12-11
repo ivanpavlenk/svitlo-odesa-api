@@ -1,5 +1,4 @@
 import {
-    ValidationPipe,
     VersioningType,
     type INestApplication,
 } from '@nestjs/common';
@@ -56,14 +55,6 @@ export function configureApp(
         type: VersioningType.URI,
         defaultVersion: API_VERSION,
     });
-
-    app.useGlobalPipes(
-        new ValidationPipe({
-            whitelist: true,
-            forbidNonWhitelisted: true,
-            transform: true,
-        }),
-    );
 
     if (options?.shutdownHooks !== false) {
         app.enableShutdownHooks();

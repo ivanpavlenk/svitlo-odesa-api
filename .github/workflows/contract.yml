@@ -39,7 +39,7 @@ jobs:
       - name: Current frontend
         uses: actions/checkout@v4
         with:
-          repository: ivanpavlenk/sviltlo-ui
+          repository: ivanpavlenk/svitlo-ui
           ref: main
           path: frontend
           token: ${{ secrets.FRONTEND_CHECKOUT_TOKEN || github.token }}
